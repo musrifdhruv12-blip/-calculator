@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #0f172a;
+  font-family: Arial;
+  color: white;
+}
+
+body.light {
+  background: #f1f5f9;
+  color: black;
+}
+
+.container {
+  display: flex;
+}
+
+.calculator {
+  background: rgba(255,255,255,0.05);
+  padding: 20px;
+  border-radius: 20px;
+  backdrop-filter: blur(12px);
+  width: 320px;
+
+  /* Neon border glow */
+  animation: glow 3s infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 10px cyan; }
+  to { box-shadow: 0 0 30px cyan; }
+}
+
+body.light .calculator {
+  background: white;
+  animation: none;
+}
+
+h2 {
+  text-align: center;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.history-panel {
+  height: 120px;
+  overflow-y: auto;
+  font-size: 14px;
+  color: #aaa;
+  margin-bottom: 10px;
+}
+
+input {
+  width: 100%;
+  height: 60px;
+  font-size: 26px;
+  text-align: right;
+  border-radius: 15px;
+  border: none;
+  padding: 10px;
+  margin-bottom: 10px;
+  outline: none;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+/* 🔥 NEON BUTTONS */
+button {
+  height: 55px;
+  border: none;
+  border-radius: 12px;
+  background: #1e293b;
+  color: white;
+  cursor: pointer;
+  transition: 0.25s;
+
+  box-shadow: 0 0 5px cyan, 0 0 10px cyan inset;
+}
+
+button:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 10px cyan, 0 0 20px cyan, 0 0 40px cyan;
+}
+
+body.light button {
+  background: #e2e8f0;
+  color: black;
+  box-shadow: none;
+}
+
+/* Special buttons */
+.equal {
+  background: gold;
+  color: black;
+  box-shadow: 0 0 10px gold, 0 0 30px gold;
+}
+
+.equal:hover {
+  box-shadow: 0 0 20px gold, 0 0 50px gold;
+}
+
+.clear {
+  grid-column: span 5;
+  background: #ef4444;
+  box-shadow: 0 0 10px red, 0 0 30px red;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="calculator">
+
+<h2>Calculator</h2>
+
+<div class="top-bar">
+<button onclick="toggleMode()">🌗</button>
+<button onclick="toggleAngle()" id="angleBtn">DEG</button>
+</div>
+
+<div class="history-panel" id="historyPanel"></div>
+
+<input id="display" autofocus>
+
+<div class="buttons">
+
+<button onclick="add('Math.sin(')">sin</button>
+<button onclick="add('Math.cos(')">cos</button>
+<button onclick="add('Math.tan(')">tan</button>
+<button onclick="add('Math.log10(')">log</button>
+<button onclick="add('Math.sqrt(')">√</button>
+
+<button onclick="add('Math.PI')">π</button>
+<button onclick="add('Math.E')">e</button>
+<button onclick="add('**')">^</button>
+<button onclick="add('(')">(</button>
+<button onclick="add(')')">)</button>
+
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button onclick="add('/')">÷</button>
+<button onclick="clearDisplay()">C</button>
+
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button onclick="add('*')">×</button>
+<button onclick="backspace()">⌫</button>
+
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button onclick="add('-')">−</button>
+<button class="equal" onclick="calculate()">=</button>
+
+<button onclick="add('0')">0</button>
+<button onclick="add('.')">.</button>
+<button onclick="add('+')">+</button>
+
+<button class="clear" onclick="clearDisplay()">CLEAR</button>
+
+</div>
+
+</div>
+</div>
+
+<script>
+const display = document.getElementById("display");
+const historyPanel = document.getElementById("historyPanel");
+
+let isDegree = true;
+
+function add(val) {
+  display.value += val;
+}
+
+function clearDisplay() {
+  display.value = "";
+}
+
+function backspace() {
+  display.value = display.value.slice(0, -1);
+}
+
+function calculate() {
+  try {
+    let exp = display.value;
+
+    if (isDegree) {
+      exp = exp.replace(/Math\.(sin|cos|tan)\(([^)]+)\)/g,
+        (m, f, v) => `Math.${f}(${v} * Math.PI / 180)`);
+    }
+
+    let result = eval(exp);
+
+    historyPanel.innerHTML += `<div>${display.value} = ${result}</div>`;
+    display.value = result;
+
+  } catch {
+    alert("Error");
+  }
+}
+
+function toggleMode() {
+  document.body.classList.toggle("light");
+}
+
+function toggleAngle() {
+  isDegree = !isDegree;
+  document.getElementById("angleBtn").innerText = isDegree ? "DEG" : "RAD";
+}
+
+document.addEventListener("keydown", function(e) {
+  let key = e.key;
+
+  if (!isNaN(key) || "+-*/().".includes(key)) {
+    e.preventDefault();
+    display.value += key;
+  }
+  else if (key === "Enter") {
+    e.preventDefault();
+    calculate();
+  }
+  else if (key === "Backspace") {
+    e.preventDefault();
+    backspace();
+  }
+});
+</script>
+
+</body>
+</html>
